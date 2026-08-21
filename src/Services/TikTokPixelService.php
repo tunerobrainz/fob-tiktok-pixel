@@ -71,7 +71,7 @@ class TikTokPixelService
         return $this->clientEvents;
     }
 
-    public function sendServerEvent(
+      public function sendServerEvent(
         string $event,
         array $properties = [],
         array $userData = [],
@@ -84,10 +84,9 @@ class TikTokPixelService
         $eventId = $eventId ?? $this->generateEventId();
 
         $payload = [
-            'pixel_code' => $this->getPixelId(),
             'event' => $event,
+            'event_time' => now()->timestamp,
             'event_id' => $eventId,
-            'timestamp' => now()->toIso8601String(),
             'user' => $this->buildUserData($userData),
             'properties' => $properties,
         ];
@@ -105,8 +104,11 @@ class TikTokPixelService
                     'Content-Type' => 'application/json',
                 ])
                 ->post(config('plugins.fob-tiktok-pixel.events_api_endpoint'), [
+                    'event_source' => 'web',
+                    'event_source_id' => $this->getPixelId(),
                     'data' => [$payload],
                 ]);
+
 
             if ($response->successful()) {
                 $body = $response->json();
